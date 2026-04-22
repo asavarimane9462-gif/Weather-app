@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WeatherSense</title>
+
+    <style>
+       body {
+    font-family: Arial;
+    background: url("img/Background.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    height: 100vh;
+    text-align: center;
+    color: white;
+}
+
+        .card {
+            background: rgb(0 180 255 / 30%);;
+            backdrop-filter: blur(10px);
+            padding: 50px;
+            margin: 100px auto;
+            width: 320px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        input {
+            padding: 12px;
+            width: 80%;
+            border: none;
+            border-radius: 8px;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: white;
+            color: #2196f3;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #f1f1f1;
+        }
+
+        #loading {
+            display: none;
+            margin-top: 10px;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+        }
+
+        .weather-box {
+            margin-top: 15px;
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            color:black;
+        }
+        @media (max-width: 768px) {
+    body {
+        background-attachment: scroll; /* fixes mobile bug */
+        background-position: top;
+    }
+}
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>WeatherSense</h2>
+
+    <input type="text" id="city" placeholder="Enter city name">
+    <br>
+    <button onclick="loadWeather()">Get Weather</button>
+
+    <p id="loading">Loading...</p>
+
+    <div id="result"></div>
+</div>
+
+<script>
+
+// Fetch weather
+function fetchWeather(city) {
+    return fetch(`https://wttr.in/${city}?format=j1`)
+        .then(res => res.json());
+}
+
+// Display weather
+function displayWeather(data, city) {
+    let temp = data.current_condition[0].temp_C;
+    let condition = data.current_condition[0].weatherDesc[0].value;
+    let humidity = data.current_condition[0].humidity;
+
+    document.getElementById("result").innerHTML = `
+        <div class="weather-box">
+            <h3>${city}</h3>
+            <p>Temperature: ${temp} °C</p>
+            <p>Condition: ${condition}</p>
+            <p>Humidity: ${humidity}%</p>
+        </div>
+    `;
+}
+
+// Loader
+function showLoader() {
+    document.getElementById("loading").style.display = "block";
+}
+
+function hideLoader() {
+    document.getElementById("loading").style.display = "none";
+}
+
+// Main function
+function loadWeather() {
+    let city = document.getElementById("city").value;
+
+    if (city === "") {
+        alert("Enter city name!");
+        return;
+    }
+
+    showLoader();
+
+    fetchWeather(city)
+        .then(data => {
+            displayWeather(data, city);
+            hideLoader();
+        })
+        .catch(() => {
+            hideLoader();
+            document.getElementById("result").innerText = "Error fetching data";
+        });
+}
+
+</script>
+
+</body>
+</html>
